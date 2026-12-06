@@ -1,0 +1,2530 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="application-name" content="TimberHisab" />
+  <meta name="apple-mobile-web-app-title" content="TimberHisab" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#14532d" />
+  <title>TimberHisab - Tree Cutting Weekly Payment</title>
+
+  <!-- App Icons & GitHub PWA Manifest -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+
+  <style>
+    :root {
+      --bg: #e7ede7;
+      --card: #ffffff;
+      --primary: #15803d;
+      --primary-dark: #14532d;
+      --primary-soft: #dcfce7;
+      --blue: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --text: #111827;
+      --muted: #4b5563;
+      --card-border: #94a3b8;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      padding-bottom: 44px;
+      overflow-x: hidden;
+    }
+
+    /* Top Sticky Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 3px 12px rgba(20, 83, 45, 0.25);
+      border-bottom: 2px solid #0f3d21;
+    }
+
+    .header-row {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .app-title {
+      font-size: 17.5px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .real-date {
+      font-size: 12px;
+      color: #dcfce7;
+      font-weight: 600;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+    }
+
+    .header-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .h-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .h-btn.saved-nav-btn {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border-color: #ffffff;
+      font-weight: 800;
+    }
+
+    .count-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .h-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Main Container */
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Active Week Banner Card */
+    .week-bar {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid var(--card-border);
+      margin-bottom: 12px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+      gap: 10px;
+    }
+
+    .w-info {
+      text-align: left;
+    }
+
+    .w-tag {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .w-dates {
+      font-size: 16px;
+      font-weight: 900;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    .year-badge-main {
+      background: var(--primary-dark);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 6px 12px;
+      border-radius: 12px;
+      white-space: nowrap;
+      letter-spacing: 0.4px;
+    }
+
+    /* Compact Top Action Toolbar */
+    .top-tools-bar {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 8px 10px;
+      border: 2px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tools-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mini-photo {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #86efac;
+    }
+
+    .mini-pdf {
+      background: var(--blue-soft);
+      color: #1e40af;
+      border: 1px solid #93c5fd;
+    }
+
+    .mini-reset {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    /* Rate Strip */
+    .rate-bar {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 10px 14px;
+      border: 2px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+
+    .rate-bar strong {
+      color: var(--primary-dark);
+    }
+
+    .rate-edit-link {
+      background: #f3f4f6;
+      color: #111827;
+      border: 1.5px solid #9ca3af;
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Weekly Summary Card */
+    .summary-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 15px;
+      border: 2px solid var(--primary);
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(21, 128, 61, 0.1);
+    }
+
+    .total-banner {
+      background: var(--primary-dark);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .total-banner-label {
+      font-size: 14px;
+      color: #bbf7d0;
+      font-weight: 700;
+    }
+
+    .total-banner-sub {
+      font-size: 12px;
+      color: #86efac;
+      margin-top: 2px;
+    }
+
+    .total-banner-num {
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .two-col-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-tile {
+      background: #f8faf8;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stat-main {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .stat-sub {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .adv-line {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1.5px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .adv-line input {
+      width: 95px;
+      padding: 6px 8px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .baaki-pill {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1px solid #86efac;
+    }
+
+    /* Prominent Final Save & Lock Button inside Summary */
+    .final-save-section {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1.5px solid #e2e8f0;
+    }
+
+    .final-save-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #15803d, #166534);
+      color: #ffffff;
+      border: 2px solid #14532d;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 15.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.25);
+    }
+
+    .final-save-btn:active {
+      transform: scale(0.98);
+    }
+
+    .final-save-hint {
+      font-size: 11.5px;
+      color: #4b5563;
+      text-align: center;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* Section Heading before Day Cards */
+    .days-section-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #374151;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+      padding-left: 4px;
+    }
+
+    /* Day Cards — Distinct Border Lines + Generous Spacing */
+    .day-card {
+      background: var(--card);
+      border-radius: 20px;
+      border: 2px solid #64748b;
+      margin-bottom: 26px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+    }
+
+    .day-card:last-child {
+      margin-bottom: 12px;
+    }
+
+    .day-card.today {
+      border: 2.5px solid var(--primary);
+      box-shadow: 0 5px 16px rgba(21, 128, 61, 0.18);
+    }
+
+    .day-card.active-day {
+      border-left: 8px solid var(--primary);
+    }
+
+    .day-head {
+      padding: 15px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f1f5f9;
+      border-bottom: 2px solid #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .day-card.today .day-head {
+      background: #dcfce7;
+      border-bottom-color: #86efac;
+    }
+
+    .card-top-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .day-num-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      background: #334155;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .card-year-pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      background: #bbf7d0;
+      border: 1px solid #4ade80;
+      padding: 1px 8px;
+      border-radius: 6px;
+    }
+
+    .card-year-pill.yr-2027 {
+      color: #1e3a8a;
+      background: #dbeafe;
+      border-color: #60a5fa;
+    }
+
+    .day-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .aaj-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .day-date {
+      font-size: 13.5px;
+      color: #334155;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .day-amt-wrap {
+      text-align: right;
+    }
+
+    .day-amt {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .day-amt.zero {
+      color: #9ca3af;
+    }
+
+    .day-sub-info {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .day-card.closed .day-body {
+      display: none;
+    }
+
+    .day-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: #ffffff;
+    }
+
+    .inner-block {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .sec-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sec-title span.val-tag {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    /* Time Row */
+    .time-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .time-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .time-field input[type="time"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      border: 1.5px solid #94a3b8;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    /* Day Payment Buttons */
+    .day-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .d-btn {
+      padding: 11px 6px;
+      border-radius: 12px;
+      border: 1.5px solid #94a3b8;
+      background: #fff;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #374151;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .d-btn small {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .d-btn.sel-full {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .d-btn.sel-half {
+      background: var(--blue);
+      color: #fff;
+      border-color: #1e40af;
+    }
+
+    .d-btn.sel-off {
+      background: #475569;
+      color: #fff;
+      border-color: #1e293b;
+    }
+
+    /* OT Controls */
+    .ot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .s-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid #94a3b8;
+      background: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .s-btn.plus {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .s-val {
+      width: 72px;
+      height: 44px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      border: 1.5px solid #94a3b8;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .ot-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .ot-chip {
+      flex: 1;
+      padding: 7px 0;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ot-chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* Full Screen Overlay for ALL SAVED DATA */
+    .saved-drawer {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .saved-drawer.open {
+      display: flex;
+    }
+
+    .saved-drawer-head {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: calc(14px + env(safe-area-inset-top)) 14px 14px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 2px solid #0f3d21;
+    }
+
+    .saved-drawer-top {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .saved-body {
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px;
+      flex: 1;
+    }
+
+    .year-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .yr-chip {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid #94a3b8;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      color: #374151;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .yr-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .year-group-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border: 1.5px solid #86efac;
+      padding: 8px 14px;
+      border-radius: 12px;
+      margin: 12px 0 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .saved-week-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 2px solid #64748b;
+      border-left: 7px solid var(--primary);
+      margin-bottom: 16px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .swc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .swc-week-range {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .swc-amount {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .swc-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .swc-bottom {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1.5px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin: 10px 0 12px 0;
+    }
+
+    .detail-table th, .detail-table td {
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 4px;
+      text-align: left;
+    }
+
+    .detail-table th {
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .detail-summary-bar {
+      background: var(--primary-soft);
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .locked-notice {
+      background: #fef3c7;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .backup-card {
+      background: #fff;
+      border: 2px solid #94a3b8;
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 18px;
+      margin-bottom: 24px;
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 120;
+    }
+
+    .modal-bg.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 20px;
+      border: 2px solid #64748b;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-top h3 {
+      font-size: 17.5px;
+      font-weight: 800;
+    }
+
+    .x-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid #cbd5e1;
+      background: #f3f4f6;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .inp-group {
+      margin-bottom: 12px;
+    }
+
+    .inp-group label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #4b5563;
+      margin-bottom: 5px;
+    }
+
+    .inp-group input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .save-modal-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .preview-img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1.5px solid #94a3b8;
+      margin-bottom: 12px;
+    }
+
+    .b-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 8px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .b-photo {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .b-pdf {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .b-reset {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .two-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      display: none;
+      z-index: 250;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+    }
+
+    /* Print PDF */
+    #printArea {
+      display: none;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 16px;
+        background: #fff;
+      }
+      .p-head {
+        background: #14532d !important;
+        color: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 14px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+      }
+      .p-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 14px;
+        font-size: 14px;
+      }
+      .p-table th, .p-table td {
+        border: 1px solid #9ca3af;
+        padding: 9px 8px;
+        text-align: left;
+      }
+      .p-table th {
+        background: #f3f4f6 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .p-box {
+        border: 2px solid #14532d;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header with Custom Tree Cutting Logo & Name -->
+  <header class="header">
+    <div class="header-row">
+      <div class="brand-left">
+        <img src="./logo.svg" alt="TimberHisab Logo" class="header-logo" onerror="this.src='./icon-192.png'" />
+        <div style="min-width:0;">
+          <div class="app-title" id="headerTitle">TimberHisab</div>
+          <div class="real-date">
+            <span class="dot"></span>
+            <span id="liveDateText">Loading...</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-btns">
+        <button class="h-btn saved-nav-btn" onclick="openSavedDrawer()">
+          📂 Saved <span class="count-badge" id="savedCountBadge">0</span>
+        </button>
+        <button class="h-btn" onclick="toggleFull()" title="Full Screen">⛶</button>
+        <button class="h-btn" onclick="openRateModal()" title="Rate Badlein">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Active Week Banner -->
+    <div class="week-bar">
+      <div class="w-info">
+        <div class="w-tag" id="weekTag">Active Weekly Hisab</div>
+        <div class="w-dates" id="weekDatesText">--</div>
+      </div>
+      <div class="year-badge-main" id="weekYearBadge">2026</div>
+    </div>
+
+    <!-- Compact Action Toolbar -->
+    <div class="top-tools-bar">
+      <div class="tools-left">
+        <button type="button" class="mini-btn mini-photo" onclick="saveCurrentWeekAsPhoto()">📸 Photo Save</button>
+        <button type="button" class="mini-btn mini-pdf" onclick="saveCurrentWeekAsPdf()">📄 PDF Save</button>
+      </div>
+      <button type="button" class="mini-btn mini-reset" onclick="openReset()">🔄 Reset</button>
+    </div>
+
+    <!-- Rates Bar -->
+    <div class="rate-bar">
+      <div>
+        1 Din: <strong id="showDayRate">₹800</strong> &nbsp;•&nbsp;
+        OT (1 Hr): <strong id="showOtRate">₹150</strong>
+      </div>
+      <button class="rate-edit-link" onclick="openRateModal()">✏️ Rate Badlein</button>
+    </div>
+
+    <!-- Weekly Total Summary + Final Save & Lock Button -->
+    <section class="summary-box">
+      <div class="total-banner">
+        <div>
+          <div class="total-banner-label">Kul Weekly Payment</div>
+          <div class="total-banner-sub" id="summarySub">0 Din • 0 OT Ghante</div>
+        </div>
+        <div class="total-banner-num" id="grandTotalText">₹0</div>
+      </div>
+
+      <div class="two-col-stats">
+        <div class="stat-tile">
+          <div class="stat-title">🗓️ Kul Din</div>
+          <div class="stat-main" id="totalDaysText">0 Din</div>
+          <div class="stat-sub" id="totalDaysPay">₹0</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-title">⏱️ Kul OT Ghante</div>
+          <div class="stat-main" id="totalOtText">0 Hr</div>
+          <div class="stat-sub" id="totalOtPay">₹0</div>
+        </div>
+      </div>
+
+      <div class="adv-line">
+        <div>
+          <label for="advInput"><strong>Advance / Jama (₹):</strong></label>
+          <input type="number" id="advInput" min="0" step="50" placeholder="0" oninput="onAdvanceChange(this.value)" />
+        </div>
+        <div class="baaki-pill" id="baakiText">Baaki: ₹0</div>
+      </div>
+
+      <div class="final-save-section">
+        <button type="button" class="final-save-btn" onclick="openLockWeekModal()">
+          🔒 Week Final Save Karein (Lock & Next Week)
+        </button>
+        <div class="final-save-hint" id="permStatusText">
+          Ek baar Final Save karne par data lock ho jayega aur agla hafta start hoga
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Days Cards -->
+    <div class="days-section-label">📅 Hafte Ke 7 Din (Har Din Alag Card)</div>
+    <section id="daysContainer"></section>
+  </main>
+
+  <!-- ALL SAVED DATA FULL SCREEN DRAWER -->
+  <div class="saved-drawer" id="savedDrawer">
+    <div class="saved-drawer-head">
+      <div class="saved-drawer-top">
+        <div>
+          <div style="font-size:18px; font-weight:800;">📂 All Saved Data (Locked)</div>
+          <div style="font-size:12.5px; color:#dcfce7;">Saal (Year) aur Weekly Save Date ke hisab se</div>
+        </div>
+        <button class="back-btn" onclick="closeSavedDrawer()">✕ Band Karein</button>
+      </div>
+    </div>
+
+    <div class="saved-body">
+      <div class="year-tabs" id="yearTabsContainer"></div>
+      <div id="savedWeeksListContainer"></div>
+
+      <div class="backup-card">
+        <div style="font-size:14.5px; font-weight:800; color:#14532d; margin-bottom:4px;">
+          🔒 Permanent Data Protection (1–2+ Saal Safe)
+        </div>
+        <p style="font-size:12.5px; color:#4b5563; margin-bottom:10px;">
+          Aapka saved data phone me permanently lock rehta hai — app cut karne ya 1-2 saal baad kholne par bhi delete nahi hoga. Naya phone lene par backup file bhi le sakte hain:
+        </p>
+        <div class="two-btns">
+          <button type="button" class="b-btn" style="background:#dcfce7; color:#14532d; font-size:13px;" onclick="exportBackupJson()">
+            ⬇️ Backup File Save
+          </button>
+          <button type="button" class="b-btn" style="background:#dbeafe; color:#1e40af; font-size:13px;" onclick="document.getElementById('restoreFileInp').click()">
+            ⬆️ Backup Restore
+          </button>
+          <input type="file" id="restoreFileInp" accept=".json" style="display:none;" onchange="importBackupJson(event)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Save & Lock Confirmation Modal -->
+  <div class="modal-bg" id="lockConfirmModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3>🔒 Week Final Save Karein?</h3>
+        <button class="x-btn" onclick="closeModal('lockConfirmModal')">✕</button>
+      </div>
+      <div style="background:#fef3c7; border:1.5px solid #fcd34d; border-radius:12px; padding:12px; margin-bottom:12px; font-size:14px; color:#92400e;">
+        <strong>Dhyan Dein:</strong><br>
+        1. Hafta <strong><span id="lockWeekRangeLbl"></span></strong> (Total: <strong><span id="lockWeekTotalLbl"></span></strong>) permanently <strong>Saved Data</strong> me lock ho jayega.<br>
+        2. Ek baar save hone ke baad isme <strong>kuch bhi change nahi ho sakega</strong>.<br>
+        3. App me agla hafta <strong><span id="nextWeekRangeLbl"></span></strong> start ho jayega.
+      </div>
+      <div class="two-btns">
+        <button type="button" class="b-btn" style="background:#e5e7eb; color:#111827;" onclick="closeModal('lockConfirmModal')">Abhi Nahi</button>
+        <button type="button" class="b-btn b-photo" onclick="confirmFinalSaveAndLock()">🔒 Haan, Final Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Week Read-Only Detail Viewer Modal -->
+  <div class="modal-bg" id="weekDetailModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <div>
+          <h3 id="detailModalTitle">Weekly Record</h3>
+          <div id="detailModalSub" style="font-size:12.5px; color:#4b5563; font-weight:700;"></div>
+        </div>
+        <button class="x-btn" onclick="closeModal('weekDetailModal')">✕</button>
+      </div>
+
+      <div class="locked-notice">🔒 Yeh weekly record permanently locked hai (No Edit Allowed)</div>
+
+      <div id="detailModalBody"></div>
+
+      <div class="two-btns">
+        <button type="button" class="b-btn b-photo" style="font-size:13.5px;" id="detailPhotoBtn">
+          📸 Photo Save
+        </button>
+        <button type="button" class="b-btn b-pdf" style="font-size:13.5px;" id="detailPdfBtn">
+          📄 PDF Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rate Settings Modal -->
+  <div class="modal-bg" id="rateModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3>⚙️ Apne Rates Set Karein</h3>
+        <button class="x-btn" onclick="closeModal('rateModal')">✕</button>
+      </div>
+      <div class="inp-group">
+        <label>App / Kaam Ka Naam</label>
+        <input type="text" id="inpName" placeholder="TimberHisab" />
+      </div>
+      <div class="inp-group">
+        <label>1 Pura Din Ka Payment (₹)</label>
+        <input type="number" id="inpDayRate" min="0" step="10" placeholder="800" />
+      </div>
+      <div class="inp-group">
+        <label>OT (1 Ghante) Ka Rate (₹)</label>
+        <input type="number" id="inpOtRate" min="0" step="10" placeholder="150" />
+      </div>
+      <button class="save-modal-btn" onclick="saveRates()">✓ Save Karein</button>
+    </div>
+  </div>
+
+  <!-- Photo Receipt Modal -->
+  <div class="modal-bg" id="photoModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3>📸 Hisab Photo Save Ho Gayi!</h3>
+        <button class="x-btn" onclick="closeModal('photoModal')">✕</button>
+      </div>
+      <p style="font-size:13px; color:#4b5563; margin-bottom:10px;">
+        Photo aapke phone ke <strong>Downloads / Gallery</strong> me save ho gayi hai.
+      </p>
+      <img id="receiptImg" class="preview-img" alt="Weekly Receipt" />
+      <div class="two-btns">
+        <button class="b-btn b-photo" onclick="downloadReceipt()">⬇️ Dobara Save</button>
+        <button class="b-btn b-pdf" onclick="shareReceipt()">📤 Share / WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-bg" id="resetModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3>🔄 Is Hafte Ka Hisab Clear Karein?</h3>
+        <button class="x-btn" onclick="closeModal('resetModal')">✕</button>
+      </div>
+      <p style="font-size:14.5px; color:#374151; margin-bottom:14px;">
+        Kya aap abhi chal rahe hafte <strong><span id="resetRangeLbl"></span></strong> ka likha hua data clear karna chahte hain?
+        <br><br><strong style="color:#15803d;">Pehle se Saved Data aur Rates (₹) bilkul safe rahenge.</strong>
+      </p>
+      <div class="two-btns">
+        <button class="b-btn" style="background:#e5e7eb; color:#111827;" onclick="closeModal('resetModal')">Nahi, Ruko</button>
+        <button class="b-btn b-reset" style="background:#dc2626; color:#fff;" onclick="confirmReset()">Haan, Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable PDF Section -->
+  <div id="printArea"></div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Saved!</div>
+
+  <script>
+    const STORE_KEY = "timberhisab_locked_v1";
+    const IDB_NAME = "TimberHisabDB_v1";
+    const IDB_STORE = "hisab_store";
+    const MIN_START_MONDAY = "2026-12-07";
+
+    const DAY_NAMES = [
+      "Sunday (Ravivaar)",
+      "Monday (Somvaar)",
+      "Tuesday (Mangalvaar)",
+      "Wednesday (Budhvaar)",
+      "Thursday (Guruvaar)",
+      "Friday (Shukravaar)",
+      "Saturday (Shanivaar)"
+    ];
+    const SHORT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    let state = {
+      name: "TimberHisab",
+      dayRate: 800,
+      otRate: 150,
+      activeMondayKey: MIN_START_MONDAY,
+      draftDays: {},
+      draftAdvance: 0,
+      lockedWeeks: {},
+      updatedAt: 0
+    };
+
+    let selectedYearFilter = "ALL";
+    let lastDataUrl = "";
+    let lastBlob = null;
+    let lastFileName = "TimberHisab_Weekly.png";
+
+    function parseLocalKey(k) {
+      const [y, m, d] = k.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function dateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function fmtDate(d) {
+      return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function fmtShortDate(d) {
+      return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    }
+
+    function fmtTime12(t24) {
+      if (!t24 || !t24.includes(":")) return "";
+      const [hs, ms] = t24.split(":");
+      let h = parseInt(hs, 10);
+      const ap = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return `${h}:${ms} ${ap}`;
+    }
+
+    function calcTimeDiff(outT, inT) {
+      if (!outT || !inT) return "";
+      const [oh, om] = outT.split(":").map(Number);
+      const [ih, im] = inT.split(":").map(Number);
+      if (isNaN(oh) || isNaN(ih)) return "";
+      let mins = (ih * 60 + im) - (oh * 60 + om);
+      if (mins < 0) mins += 1440;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${h}h ${m}m`;
+    }
+
+    function getWeekDaysFromMondayKey(monKey) {
+      const safeKey = monKey < MIN_START_MONDAY ? MIN_START_MONDAY : monKey;
+      const mon = parseLocalKey(safeKey);
+      const list = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(mon);
+        d.setDate(mon.getDate() + i);
+        list.push(d);
+      }
+      return list;
+    }
+
+    function getNextMondayKey(monKey) {
+      const mon = parseLocalKey(monKey);
+      mon.setDate(mon.getDate() + 7);
+      return dateKey(mon);
+    }
+
+    function getWeekYearLabel(weekList) {
+      const y1 = weekList[0].getFullYear();
+      const y2 = weekList[6].getFullYear();
+      return y1 === y2 ? `${y1}` : `${y1}–${y2}`;
+    }
+
+    function getDraftEntry(k) {
+      if (k < MIN_START_MONDAY) return null;
+      if (!state.draftDays[k]) {
+        state.draftDays[k] = {
+          outTime: "",
+          inTime: "",
+          dayType: "off",
+          otHours: 0
+        };
+      }
+      return state.draftDays[k];
+    }
+
+    function calcDayWithRates(entry, dRate, oRate) {
+      if (!entry) return { dayPay: 0, dayUnit: 0, otHrs: 0, otPay: 0, total: 0 };
+      let dayPay = 0;
+      let dayUnit = 0;
+      if (entry.dayType === "full") {
+        dayPay = Number(dRate) || 0;
+        dayUnit = 1;
+      } else if (entry.dayType === "half") {
+        dayPay = Math.round((Number(dRate) || 0) / 2);
+        dayUnit = 0.5;
+      }
+      const otHrs = Number(entry.otHours) || 0;
+      const otPay = Math.round(otHrs * (Number(oRate) || 0));
+      return {
+        dayPay,
+        dayUnit,
+        otHrs,
+        otPay,
+        total: dayPay + otPay
+      };
+    }
+
+    function deepFreeze(obj) {
+      if (!obj || typeof obj !== "object") return obj;
+      Object.keys(obj).forEach(prop => {
+        if (typeof obj[prop] === "object" && obj[prop] !== null) {
+          deepFreeze(obj[prop]);
+        }
+      });
+      return Object.freeze(obj);
+    }
+
+    function openIdb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject("No IDB");
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToIdb(dataObj) {
+      try {
+        const db = await openIdb();
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(JSON.parse(JSON.stringify(dataObj)), STORE_KEY);
+      } catch (e) {}
+    }
+
+    async function loadFromIdb() {
+      try {
+        const db = await openIdb();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(STORE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function requestPermanentStorage() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          await navigator.storage.persist();
+        }
+      } catch (e) {}
+    }
+
+    function enforceBoundaries() {
+      if (!state.activeMondayKey || state.activeMondayKey < MIN_START_MONDAY) {
+        state.activeMondayKey = MIN_START_MONDAY;
+      }
+      while (state.lockedWeeks[state.activeMondayKey]) {
+        state.activeMondayKey = getNextMondayKey(state.activeMondayKey);
+      }
+      const activeWeekKeys = new Set(getWeekDaysFromMondayKey(state.activeMondayKey).map(dateKey));
+      Object.keys(state.draftDays).forEach(k => {
+        if (k < MIN_START_MONDAY || !activeWeekKeys.has(k)) {
+          delete state.draftDays[k];
+        }
+      });
+      Object.keys(state.lockedWeeks).forEach(mKey => {
+        if (mKey < MIN_START_MONDAY) {
+          delete state.lockedWeeks[mKey];
+        } else {
+          deepFreeze(state.lockedWeeks[mKey]);
+        }
+      });
+    }
+
+    function persistState() {
+      enforceBoundaries();
+      state.updatedAt = Date.now();
+      const serialized = JSON.stringify(state);
+      try {
+        localStorage.setItem(STORE_KEY, serialized);
+      } catch (e) {}
+      saveToIdb(JSON.parse(serialized));
+      updateSavedBadgeCount();
+    }
+
+    async function loadData() {
+      let lsData = null;
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) lsData = JSON.parse(raw);
+      } catch (e) {}
+
+      const idbData = await loadFromIdb();
+
+      let chosen = null;
+      if (lsData && idbData) {
+        chosen = (idbData.updatedAt || 0) > (lsData.updatedAt || 0) ? idbData : lsData;
+      } else {
+        chosen = lsData || idbData;
+      }
+
+      if (chosen) {
+        state = {
+          name: chosen.name || "TimberHisab",
+          dayRate: chosen.dayRate ?? 800,
+          otRate: chosen.otRate ?? 150,
+          activeMondayKey: chosen.activeMondayKey || MIN_START_MONDAY,
+          draftDays: chosen.draftDays || {},
+          draftAdvance: Number(chosen.draftAdvance) || 0,
+          lockedWeeks: chosen.lockedWeeks || {},
+          updatedAt: chosen.updatedAt || Date.now()
+        };
+      }
+
+      enforceBoundaries();
+      persistState();
+    }
+
+    function updateSavedBadgeCount() {
+      const count = Object.keys(state.lockedWeeks).length;
+      const badge = document.getElementById("savedCountBadge");
+      if (badge) badge.textContent = count;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = "none"; }, 2400);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const dName = DAY_NAMES[now.getDay()].split(" ")[0];
+      const tStr = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("liveDateText").textContent = `Aaj: ${dName}, ${fmtDate(now)} • ${tStr}`;
+    }
+
+    function render() {
+      enforceBoundaries();
+      updateClock();
+      updateSavedBadgeCount();
+
+      document.getElementById("headerTitle").textContent = state.name || "TimberHisab";
+      document.getElementById("showDayRate").textContent = `₹${state.dayRate}`;
+      document.getElementById("showOtRate").textContent = `₹${state.otRate}`;
+
+      const week = getWeekDaysFromMondayKey(state.activeMondayKey);
+      const todayKey = dateKey(new Date());
+      const yrLabel = getWeekYearLabel(week);
+
+      document.getElementById("weekTag").textContent = `Active Weekly Hisab (${fmtShortDate(week[0])} Se Start)`;
+      document.getElementById("weekDatesText").textContent = `${fmtDate(week[0])} – ${fmtDate(week[6])}`;
+      document.getElementById("weekYearBadge").textContent = `📅 ${yrLabel}`;
+
+      const container = document.getElementById("daysContainer");
+      container.innerHTML = "";
+
+      let sumDays = 0, sumDaysPay = 0;
+      let sumOt = 0, sumOtPay = 0;
+      let grandTotal = 0;
+
+      week.forEach((d, idx) => {
+        const k = dateKey(d);
+        const cardYear = d.getFullYear();
+        const isToday = k === todayKey;
+        const entry = getDraftEntry(k);
+        const c = calcDayWithRates(entry, state.dayRate, state.otRate);
+
+        sumDays += c.dayUnit;
+        sumDaysPay += c.dayPay;
+        sumOt += c.otHrs;
+        sumOtPay += c.otPay;
+        grandTotal += c.total;
+
+        const hasWork = c.total > 0 || entry.outTime || entry.inTime;
+        const dur = calcTimeDiff(entry.outTime, entry.inTime);
+
+        const tags = [];
+        if (entry.dayType === "full") tags.push("Full Din");
+        else if (entry.dayType === "half") tags.push("Half Din");
+        if (c.otHrs > 0) tags.push(`OT ${c.otHrs} Hr`);
+        if (dur) tags.push(dur);
+
+        const card = document.createElement("div");
+        card.className = `day-card ${isToday ? "today" : ""} ${hasWork ? "active-day" : ""}`;
+        card.id = `day-${k}`;
+
+        card.innerHTML = `
+          <div class="day-head" onclick="toggleCard('${k}')">
+            <div>
+              <div class="card-top-badges">
+                <span class="day-num-pill">DAY ${idx + 1}</span>
+                <span class="card-year-pill ${cardYear >= 2027 ? "yr-2027" : ""}">📆 ${cardYear}</span>
+                ${isToday ? '<span class="aaj-badge">AAJ</span>' : ''}
+              </div>
+              <div class="day-title">
+                <span>${DAY_NAMES[d.getDay()]}</span>
+              </div>
+              <div class="day-date">📅 ${fmtDate(d)}</div>
+            </div>
+            <div class="day-amt-wrap">
+              <div class="day-amt ${c.total === 0 ? "zero" : ""}">₹${c.total.toLocaleString("en-IN")}</div>
+              <div class="day-sub-info">${tags.length ? tags.join(" • ") : "Tap karke bharein"}</div>
+            </div>
+          </div>
+
+          <div class="day-body">
+            <!-- 1. Time -->
+            <div class="inner-block">
+              <div class="sec-title">
+                <span>⏰ Jaane Aur Aane Ka Time</span>
+                <span class="val-tag">${dur ? `Total: ${dur}` : ""}</span>
+              </div>
+              <div class="time-row">
+                <div class="time-field">
+                  <label>Ghar Se Gaye</label>
+                  <input type="time" value="${entry.outTime}" onchange="setDraftVal('${k}', 'outTime', this.value)" />
+                </div>
+                <div class="time-field">
+                  <label>Ghar Wapas Aaye</label>
+                  <input type="time" value="${entry.inTime}" onchange="setDraftVal('${k}', 'inTime', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Day Payment -->
+            <div class="inner-block">
+              <div class="sec-title">
+                <span>🗓️ Din Ka Payment</span>
+                <span class="val-tag">₹${c.dayPay.toLocaleString("en-IN")}</span>
+              </div>
+              <div class="day-btns">
+                <button type="button" class="d-btn ${entry.dayType === "full" ? "sel-full" : ""}" onclick="chooseDraftDay('${k}', 'full')">
+                  Full Din<small>₹${state.dayRate}</small>
+                </button>
+                <button type="button" class="d-btn ${entry.dayType === "half" ? "sel-half" : ""}" onclick="chooseDraftDay('${k}', 'half')">
+                  Half Din<small>₹${Math.round(state.dayRate / 2)}</small>
+                </button>
+                <button type="button" class="d-btn ${entry.dayType === "off" ? "sel-off" : ""}" onclick="chooseDraftDay('${k}', 'off')">
+                  Chhutti<small>₹0</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Overtime (OT) -->
+            <div class="inner-block">
+              <div class="sec-title">
+                <span>⏱️ Overtime (OT - Per Hour)</span>
+                <span class="val-tag">${c.otHrs} Hr × ₹${state.otRate} = ₹${c.otPay.toLocaleString("en-IN")}</span>
+              </div>
+              <div class="ot-row">
+                <span style="font-size:13.5px; color:#4b5563; font-weight:600;">OT Ghante:</span>
+                <div class="stepper">
+                  <button type="button" class="s-btn" onclick="stepDraftOt('${k}', -0.5)">−</button>
+                  <input type="number" class="s-val" min="0" max="24" step="0.5" value="${entry.otHours}"
+                    onchange="setDraftVal('${k}', 'otHours', Math.max(0, Number(this.value) || 0))" />
+                  <button type="button" class="s-btn plus" onclick="stepDraftOt('${k}', 0.5)">+</button>
+                </div>
+              </div>
+              <div class="ot-chips">
+                ${[0, 1, 2, 3, 4].map(h => `
+                  <button type="button" class="ot-chip ${Number(entry.otHours) === h ? "active" : ""}"
+                    onclick="setDraftVal('${k}', 'otHours', ${h})">${h} Hr</button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById("grandTotalText").textContent = `₹${grandTotal.toLocaleString("en-IN")}`;
+      document.getElementById("summarySub").textContent = `${sumDays} Din • ${sumOt} OT Ghante`;
+      document.getElementById("totalDaysText").textContent = `${sumDays} Din`;
+      document.getElementById("totalDaysPay").textContent = `₹${sumDaysPay.toLocaleString("en-IN")}`;
+      document.getElementById("totalOtText").textContent = `${sumOt} Hr`;
+      document.getElementById("totalOtPay").textContent = `₹${sumOtPay.toLocaleString("en-IN")}`;
+
+      const adv = Number(state.draftAdvance) || 0;
+      const advInp = document.getElementById("advInput");
+      if (document.activeElement !== advInp) {
+        advInp.value = adv > 0 ? adv : "";
+      }
+      document.getElementById("baakiText").textContent = `Baaki: ₹${(grandTotal - adv).toLocaleString("en-IN")}`;
+    }
+
+    function toggleCard(k) {
+      const el = document.getElementById(`day-${k}`);
+      if (el) el.classList.toggle("closed");
+    }
+
+    function setDraftVal(k, field, val) {
+      if (state.lockedWeeks[state.activeMondayKey]) return;
+      const entry = getDraftEntry(k);
+      if (!entry) return;
+      entry[field] = val;
+      persistState();
+      render();
+    }
+
+    function chooseDraftDay(k, type) {
+      if (state.lockedWeeks[state.activeMondayKey]) return;
+      const entry = getDraftEntry(k);
+      if (!entry) return;
+      entry.dayType = type;
+      persistState();
+      render();
+    }
+
+    function stepDraftOt(k, delta) {
+      if (state.lockedWeeks[state.activeMondayKey]) return;
+      const entry = getDraftEntry(k);
+      if (!entry) return;
+      entry.otHours = Math.max(0, Math.round(((Number(entry.otHours) || 0) + delta) * 10) / 10);
+      persistState();
+      render();
+    }
+
+    function onAdvanceChange(val) {
+      if (state.lockedWeeks[state.activeMondayKey]) return;
+      state.draftAdvance = Math.max(0, Number(val) || 0);
+      persistState();
+
+      const week = getWeekDaysFromMondayKey(state.activeMondayKey);
+      let total = 0;
+      week.forEach(d => {
+        total += calcDayWithRates(getDraftEntry(dateKey(d)), state.dayRate, state.otRate).total;
+      });
+      document.getElementById("baakiText").textContent = `Baaki: ₹${(total - state.draftAdvance).toLocaleString("en-IN")}`;
+    }
+
+    function openLockWeekModal() {
+      const curMon = state.activeMondayKey;
+      const week = getWeekDaysFromMondayKey(curMon);
+      const nextMon = getNextMondayKey(curMon);
+      const nextWeek = getWeekDaysFromMondayKey(nextMon);
+
+      let grand = 0;
+      week.forEach(d => {
+        grand += calcDayWithRates(getDraftEntry(dateKey(d)), state.dayRate, state.otRate).total;
+      });
+
+      document.getElementById("lockWeekRangeLbl").textContent = `${fmtDate(week[0])} – ${fmtDate(week[6])}`;
+      document.getElementById("lockWeekTotalLbl").textContent = `₹${grand.toLocaleString("en-IN")}`;
+      document.getElementById("nextWeekRangeLbl").textContent = `${fmtDate(nextWeek[0])} – ${fmtDate(nextWeek[6])}`;
+      document.getElementById("lockConfirmModal").classList.add("show");
+    }
+
+    function confirmFinalSaveAndLock() {
+      const curMon = state.activeMondayKey;
+      if (state.lockedWeeks[curMon]) {
+        closeModal("lockConfirmModal");
+        return;
+      }
+
+      const week = getWeekDaysFromMondayKey(curMon);
+      const daysSnapshot = {};
+      let sumDays = 0, sumDaysPay = 0, sumOt = 0, sumOtPay = 0, grand = 0;
+
+      week.forEach(d => {
+        const k = dateKey(d);
+        const e = getDraftEntry(k);
+        const copy = {
+          outTime: e.outTime || "",
+          inTime: e.inTime || "",
+          dayType: e.dayType || "off",
+          otHours: Number(e.otHours) || 0
+        };
+        daysSnapshot[k] = copy;
+        const c = calcDayWithRates(copy, state.dayRate, state.otRate);
+        sumDays += c.dayUnit;
+        sumDaysPay += c.dayPay;
+        sumOt += c.otHrs;
+        sumOtPay += c.otPay;
+        grand += c.total;
+      });
+
+      const adv = Number(state.draftAdvance) || 0;
+      const lockedRecord = {
+        locked: true,
+        mondayKey: curMon,
+        startDateText: fmtDate(week[0]),
+        endDateText: fmtDate(week[6]),
+        year: week[6].getFullYear(),
+        yearLabel: getWeekYearLabel(week),
+        savedAt: new Date().toISOString(),
+        dayRate: Number(state.dayRate) || 0,
+        otRate: Number(state.otRate) || 0,
+        days: daysSnapshot,
+        advance: adv,
+        summary: {
+          sumDays,
+          sumDaysPay,
+          sumOt,
+          sumOtPay,
+          grand,
+          baaki: grand - adv
+        }
+      };
+
+      state.lockedWeeks[curMon] = deepFreeze(lockedRecord);
+      state.activeMondayKey = getNextMondayKey(curMon);
+      state.draftDays = {};
+      state.draftAdvance = 0;
+
+      persistState();
+      closeModal("lockConfirmModal");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      toast("🔒 Week Permanently Save Ho Gaya! Agla Hafta Start.");
+    }
+
+    function openSavedDrawer() {
+      renderSavedDrawer();
+      document.getElementById("savedDrawer").classList.add("open");
+    }
+
+    function closeSavedDrawer() {
+      document.getElementById("savedDrawer").classList.remove("open");
+    }
+
+    function setYearFilter(yr) {
+      selectedYearFilter = yr;
+      renderSavedDrawer();
+    }
+
+    function renderSavedDrawer() {
+      const allMonKeys = Object.keys(state.lockedWeeks)
+        .filter(k => k >= MIN_START_MONDAY)
+        .sort((a, b) => b.localeCompare(a));
+
+      const yearsSet = new Set();
+      allMonKeys.forEach(mKey => {
+        const rec = state.lockedWeeks[mKey];
+        const wList = getWeekDaysFromMondayKey(mKey);
+        yearsSet.add(String(wList[0].getFullYear()));
+        yearsSet.add(String(wList[6].getFullYear()));
+        if (rec && rec.year) yearsSet.add(String(rec.year));
+      });
+      const sortedYears = Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
+
+      if (selectedYearFilter !== "ALL" && !yearsSet.has(selectedYearFilter)) {
+        selectedYearFilter = "ALL";
+      }
+
+      const tabsEl = document.getElementById("yearTabsContainer");
+      tabsEl.innerHTML = `
+        <button type="button" class="yr-chip ${selectedYearFilter === "ALL" ? "active" : ""}" onclick="setYearFilter('ALL')">
+          All Years (${allMonKeys.length})
+        </button>
+        ${sortedYears.map(yr => `
+          <button type="button" class="yr-chip ${selectedYearFilter === yr ? "active" : ""}" onclick="setYearFilter('${yr}')">
+            📆 ${yr}
+          </button>
+        `).join("")}
+      `;
+
+      const listEl = document.getElementById("savedWeeksListContainer");
+      if (allMonKeys.length === 0) {
+        listEl.innerHTML = `
+          <div style="background:#fff; border-radius:16px; padding:24px; text-align:center; border:2px solid #94a3b8;">
+            <div style="font-size:34px; margin-bottom:6px;">🔒</div>
+            <div style="font-weight:800; font-size:16px;">Abhi Koi Final Saved Hafta Nahi Hai</div>
+            <p style="font-size:13.5px; color:#4b5563; margin-top:6px;">
+              Jab aap current hafte ka hisab likh kar <strong>"🔒 Week Final Save Karein"</strong> button dabayenge, to wo hafta lock hokar yahan saal aur date ke saath dikhega.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const groupedByYear = {};
+      allMonKeys.forEach(mKey => {
+        const rec = state.lockedWeeks[mKey];
+        const wList = getWeekDaysFromMondayKey(mKey);
+        const primaryYr = String(rec.year || wList[6].getFullYear());
+        const yr1 = String(wList[0].getFullYear());
+        const yr2 = String(wList[6].getFullYear());
+
+        if (selectedYearFilter !== "ALL" && selectedYearFilter !== yr1 && selectedYearFilter !== yr2) {
+          return;
+        }
+        const bucketYr = selectedYearFilter !== "ALL" ? selectedYearFilter : primaryYr;
+        if (!groupedByYear[bucketYr]) groupedByYear[bucketYr] = [];
+        groupedByYear[bucketYr].push({ mKey, rec, wList });
+      });
+
+      const groupYears = Object.keys(groupedByYear).sort((a, b) => Number(b) - Number(a));
+      listEl.innerHTML = groupYears.map(yr => {
+        const items = groupedByYear[yr];
+        let yearGrandTotal = 0;
+
+        const cardsHtml = items.map(({ mKey, rec, wList }) => {
+          const s = rec.summary;
+          yearGrandTotal += s.grand;
+          const savedDateText = fmtDate(new Date(rec.savedAt));
+          const yrBadge = rec.yearLabel || getWeekYearLabel(wList);
+
+          return `
+            <div class="saved-week-card" onclick="openLockedWeekDetail('${mKey}')">
+              <div class="swc-top">
+                <div>
+                  <div class="swc-week-range">🗓️ ${fmtShortDate(wList[0])} – ${fmtDate(wList[6])}</div>
+                  <div class="swc-meta">
+                    <span>📌 Save Date: <strong>${savedDateText}</strong></span>
+                    <span>📆 Year: <strong>${yrBadge}</strong></span>
+                    <span class="lock-pill">🔒 Locked</span>
+                  </div>
+                </div>
+                <div class="swc-amount">₹${s.grand.toLocaleString("en-IN")}</div>
+              </div>
+              <div class="swc-bottom">
+                <span>${s.sumDays} Din • ${s.sumOt} Hr OT</span>
+                <span>Pura Data Dekhein ▶</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="year-group-title">
+            <span>📆 Year ${yr} (${items.length} Hafte)</span>
+            <span>Kul: ₹${yearGrandTotal.toLocaleString("en-IN")}</span>
+          </div>
+          ${cardsHtml}
+        `;
+      }).join("");
+    }
+
+    function openLockedWeekDetail(monKey) {
+      const rec = state.lockedWeeks[monKey];
+      if (!rec) return;
+      const wList = getWeekDaysFromMondayKey(monKey);
+      const s = rec.summary;
+      const savedDateStr = fmtDate(new Date(rec.savedAt));
+
+      document.getElementById("detailModalTitle").textContent = `${fmtShortDate(wList[0])} – ${fmtDate(wList[6])}`;
+      document.getElementById("detailModalSub").textContent =
+        `Year: ${rec.yearLabel || getWeekYearLabel(wList)} • Saved Date: ${savedDateStr}`;
+
+      const rowsHtml = wList.map(d => {
+        const k = dateKey(d);
+        const e = rec.days[k] || { outTime: "", inTime: "", dayType: "off", otHours: 0 };
+        const c = calcDayWithRates(e, rec.dayRate, rec.otRate);
+        const timeStr = (e.outTime || e.inTime)
+          ? `${fmtTime12(e.outTime)} - ${fmtTime12(e.inTime)}`
+          : "-";
+        const dayStr = e.dayType === "full" ? `Full (₹${c.dayPay})`
+          : e.dayType === "half" ? `Half (₹${c.dayPay})` : "Chhutti";
+        return `
+          <tr>
+            <td><strong>${fmtShortDate(d)}</strong> (${SHORT_DAYS[d.getDay()]})<br><small style="color:#6b7280;">${d.getFullYear()}</small></td>
+            <td>${timeStr}</td>
+            <td>${dayStr}</td>
+            <td>${c.otHrs}h (₹${c.otPay})</td>
+            <td><strong>₹${c.total}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("detailModalBody").innerHTML = `
+        <div class="detail-summary-bar">
+          <div style="display:flex; justify-content:space-between; font-weight:800; font-size:16px; color:#14532d;">
+            <span>Kul Weekly Payment:</span>
+            <span>₹${s.grand.toLocaleString("en-IN")}</span>
+          </div>
+          <div style="font-size:12.5px; color:#374151; margin-top:4px;">
+            Kul Din: <strong>${s.sumDays} Din (₹${s.sumDaysPay.toLocaleString("en-IN")})</strong> •
+            Kul OT: <strong>${s.sumOt} Hr (₹${s.sumOtPay.toLocaleString("en-IN")})</strong>
+            ${rec.advance > 0 ? `<br>Advance: ₹${rec.advance.toLocaleString("en-IN")} • <strong>Baaki: ₹${s.baaki.toLocaleString("en-IN")}</strong>` : ""}
+          </div>
+        </div>
+        <table class="detail-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Din</th>
+              <th>OT</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+
+      document.getElementById("detailPhotoBtn").onclick = () => {
+        generateReceiptImage({
+          weekList: wList,
+          daysMap: rec.days,
+          dayRate: rec.dayRate,
+          otRate: rec.otRate,
+          advance: rec.advance,
+          savedDateObj: new Date(rec.savedAt),
+          isLocked: true
+        });
+      };
+
+      document.getElementById("detailPdfBtn").onclick = () => {
+        generatePdfReport({
+          weekList: wList,
+          daysMap: rec.days,
+          dayRate: rec.dayRate,
+          otRate: rec.otRate,
+          advance: rec.advance,
+          savedDateObj: new Date(rec.savedAt),
+          isLocked: true
+        });
+      };
+
+      document.getElementById("weekDetailModal").classList.add("show");
+    }
+
+    function exportBackupJson() {
+      const payload = JSON.stringify(state, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `TimberHisab_Backup_${dateKey(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast("✓ Backup File Save Ho Gayi!");
+    }
+
+    function importBackupJson(evt) {
+      const file = evt.target.files && evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.lockedWeeks) {
+            Object.keys(parsed.lockedWeeks).forEach(mKey => {
+              if (mKey >= MIN_START_MONDAY && !state.lockedWeeks[mKey]) {
+                state.lockedWeeks[mKey] = deepFreeze(parsed.lockedWeeks[mKey]);
+              }
+            });
+            persistState();
+            render();
+            renderSavedDrawer();
+            toast("✓ Saved Data Restore Ho Gaya!");
+          } else {
+            toast("Galat backup file!");
+          }
+        } catch (e) {
+          toast("File padhne me error aaya!");
+        }
+      };
+      reader.readAsText(file);
+      evt.target.value = "";
+    }
+
+    function openRateModal() {
+      document.getElementById("inpName").value = state.name || "";
+      document.getElementById("inpDayRate").value = state.dayRate;
+      document.getElementById("inpOtRate").value = state.otRate;
+      document.getElementById("rateModal").classList.add("show");
+    }
+
+    function saveRates() {
+      state.name = document.getElementById("inpName").value.trim() || "TimberHisab";
+      state.dayRate = Math.max(0, Number(document.getElementById("inpDayRate").value) || 0);
+      state.otRate = Math.max(0, Number(document.getElementById("inpOtRate").value) || 0);
+      persistState();
+      closeModal("rateModal");
+      render();
+      toast("✓ Rates Save Ho Gaye!");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("show");
+    }
+
+    function openReset() {
+      const week = getWeekDaysFromMondayKey(state.activeMondayKey);
+      document.getElementById("resetRangeLbl").textContent = `${fmtDate(week[0])} – ${fmtDate(week[6])}`;
+      document.getElementById("resetModal").classList.add("show");
+    }
+
+    function confirmReset() {
+      state.draftDays = {};
+      state.draftAdvance = 0;
+      persistState();
+      closeModal("resetModal");
+      render();
+      toast("🔄 Is Hafte Ka Draft Clear Ho Gaya!");
+    }
+
+    function toggleFull() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          toast("Chrome menu se 'Add to Home screen' karein!");
+        });
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function saveCurrentWeekAsPhoto() {
+      const wList = getWeekDaysFromMondayKey(state.activeMondayKey);
+      generateReceiptImage({
+        weekList: wList,
+        daysMap: state.draftDays,
+        dayRate: state.dayRate,
+        otRate: state.otRate,
+        advance: state.draftAdvance,
+        savedDateObj: new Date(),
+        isLocked: false
+      });
+    }
+
+    function saveCurrentWeekAsPdf() {
+      const wList = getWeekDaysFromMondayKey(state.activeMondayKey);
+      generatePdfReport({
+        weekList: wList,
+        daysMap: state.draftDays,
+        dayRate: state.dayRate,
+        otRate: state.otRate,
+        advance: state.draftAdvance,
+        savedDateObj: new Date(),
+        isLocked: false
+      });
+    }
+
+    function generateReceiptImage({ weekList, daysMap, dayRate, otRate, advance, savedDateObj, isLocked }) {
+      const adv = Number(advance) || 0;
+      const canvas = document.createElement("canvas");
+      const W = 1000;
+      const H = 1440;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#f4f7f4";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(28, 28, W - 56, H - 56);
+      ctx.strokeStyle = "#15803d";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(28, 28, W - 56, H - 56);
+
+      ctx.fillStyle = "#14532d";
+      ctx.fillRect(28, 28, W - 56, 165);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 40px sans-serif";
+      ctx.fillText(`🌲 ${state.name || "TimberHisab"}`, 60, 92);
+
+      ctx.fillStyle = "#bbf7d0";
+      ctx.font = "bold 25px sans-serif";
+      ctx.fillText(`Hafta: ${fmtDate(weekList[0])}  se  ${fmtDate(weekList[6])}`, 60, 136);
+
+      ctx.fillStyle = "#dcfce7";
+      ctx.font = "20px sans-serif";
+      ctx.fillText(
+        `${isLocked ? "Final Saved Date" : "Date"}: ${fmtDate(savedDateObj)} (${DAY_NAMES[savedDateObj.getDay()].split(" ")[0]})`,
+        60,
+        172
+      );
+
+      ctx.fillStyle = "#f0fdf4";
+      ctx.fillRect(52, 215, W - 104, 52);
+      ctx.strokeStyle = "#86efac";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(52, 215, W - 104, 52);
+
+      ctx.fillStyle = "#14532d";
+      ctx.font = "bold 23px sans-serif";
+      ctx.fillText(`Rates:    1 Din = ₹${dayRate}     |     OT (1 Ghanta) = ₹${otRate}`, 76, 249);
+
+      const tTop = 290;
+      ctx.fillStyle = "#1f2937";
+      ctx.fillRect(52, tTop, W - 104, 54);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText("Date & Din", 70, tTop + 35);
+      ctx.fillText("Time (Gaye - Aaye)", 315, tTop + 35);
+      ctx.fillText("Din Kaam", 565, tTop + 35);
+      ctx.fillText("OT", 725, tTop + 35);
+      ctx.fillText("Total ₹", 845, tTop + 35);
+
+      let y = tTop + 54;
+      const rH = 102;
+      let sumDays = 0, sumDaysPay = 0, sumOt = 0, sumOtPay = 0, grand = 0;
+
+      weekList.forEach((d, i) => {
+        const entry = daysMap[dateKey(d)] || { outTime: "", inTime: "", dayType: "off", otHours: 0 };
+        const c = calcDayWithRates(entry, dayRate, otRate);
+        sumDays += c.dayUnit;
+        sumDaysPay += c.dayPay;
+        sumOt += c.otHrs;
+        sumOtPay += c.otPay;
+        grand += c.total;
+
+        ctx.fillStyle = i % 2 === 0 ? "#ffffff" : "#f9fafb";
+        ctx.fillRect(52, y, W - 104, rH);
+        ctx.strokeStyle = "#e5e7eb";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(52, y, W - 104, rH);
+
+        ctx.fillStyle = "#111827";
+        ctx.font = "bold 24px sans-serif";
+        ctx.fillText(`${fmtShortDate(d)} (${SHORT_DAYS[d.getDay()]})`, 70, y + 40);
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "19px sans-serif";
+        ctx.fillText(`${DAY_NAMES[d.getDay()].split(" ")[0]} • ${d.getFullYear()}`, 70, y + 70);
+
+        if (entry.outTime || entry.inTime) {
+          ctx.fillStyle = "#111827";
+          ctx.font = "bold 20px sans-serif";
+          ctx.fillText(`${fmtTime12(entry.outTime)} - ${fmtTime12(entry.inTime)}`, 315, y + 42);
+          const dur = calcTimeDiff(entry.outTime, entry.inTime);
+          if (dur) {
+            ctx.fillStyle = "#15803d";
+            ctx.font = "bold 18px sans-serif";
+            ctx.fillText(`(${dur})`, 315, y + 70);
+          }
+        } else {
+          ctx.fillStyle = "#9ca3af";
+          ctx.font = "22px sans-serif";
+          ctx.fillText("--", 315, y + 55);
+        }
+
+        ctx.fillStyle = c.dayPay > 0 ? "#111827" : "#9ca3af";
+        ctx.font = "bold 22px sans-serif";
+        const dLbl = entry.dayType === "full" ? "Full" : entry.dayType === "half" ? "Half" : "Chhutti";
+        ctx.fillText(dLbl, 565, y + 40);
+        ctx.font = "20px sans-serif";
+        ctx.fillText(`₹${c.dayPay}`, 565, y + 70);
+
+        ctx.fillStyle = c.otHrs > 0 ? "#111827" : "#9ca3af";
+        ctx.font = "bold 22px sans-serif";
+        ctx.fillText(`${c.otHrs} Hr`, 725, y + 40);
+        ctx.font = "20px sans-serif";
+        ctx.fillText(`₹${c.otPay}`, 725, y + 70);
+
+        ctx.fillStyle = c.total > 0 ? "#14532d" : "#9ca3af";
+        ctx.font = "bold 26px sans-serif";
+        ctx.fillText(`₹${c.total}`, 845, y + 56);
+
+        y += rH;
+      });
+
+      y += 24;
+      const bW = (W - 124) / 2;
+
+      ctx.fillStyle = "#f0fdf4";
+      ctx.fillRect(52, y, bW, 118);
+      ctx.strokeStyle = "#86efac";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(52, y, bW, 118);
+      ctx.fillStyle = "#4b5563";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("KUL DIN (TOTAL DAYS)", 74, y + 34);
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText(`${sumDays} Din   (₹${sumDaysPay.toLocaleString("en-IN")})`, 74, y + 82);
+
+      const bx2 = 52 + bW + 20;
+      ctx.fillStyle = "#f0fdf4";
+      ctx.fillRect(bx2, y, bW, 118);
+      ctx.strokeStyle = "#86efac";
+      ctx.strokeRect(bx2, y, bW, 118);
+      ctx.fillStyle = "#4b5563";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("KUL OT (TOTAL HOURS)", bx2 + 22, y + 34);
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText(`${sumOt} Ghante   (₹${sumOtPay.toLocaleString("en-IN")})`, bx2 + 22, y + 82);
+
+      y += 138;
+      ctx.fillStyle = "#14532d";
+      ctx.fillRect(52, y, W - 104, 118);
+
+      ctx.fillStyle = "#bbf7d0";
+      ctx.font = "bold 25px sans-serif";
+      ctx.fillText("KUL WEEKLY PAYMENT:", 80, y + 50);
+
+      if (adv > 0) {
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "bold 21px sans-serif";
+        ctx.fillText(`Advance: ₹${adv.toLocaleString("en-IN")}  |  Baaki Balance: ₹${(grand - adv).toLocaleString("en-IN")}`, 80, y + 90);
+      } else {
+        ctx.fillStyle = "#86efac";
+        ctx.font = "20px sans-serif";
+        ctx.fillText(isLocked ? "Locked Weekly Payment Parchi" : "TimberHisab Weekly Parchi", 80, y + 90);
+      }
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 52px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`₹${grand.toLocaleString("en-IN")}`, W - 80, y + 75);
+      ctx.textAlign = "left";
+
+      lastFileName = `TimberHisab_${fmtShortDate(weekList[0]).replace(" ", "")}_to_${fmtDate(weekList[6]).replace(/ /g, "_")}.png`;
+      lastDataUrl = canvas.toDataURL("image/png");
+
+      canvas.toBlob((blob) => {
+        lastBlob = blob;
+        downloadReceipt();
+        document.getElementById("receiptImg").src = lastDataUrl;
+        document.getElementById("photoModal").classList.add("show");
+        toast("📸 Photo Save Ho Gayi!");
+      }, "image/png");
+    }
+
+    function downloadReceipt() {
+      if (!lastDataUrl) return;
+      const a = document.createElement("a");
+      a.download = lastFileName;
+      a.href = lastDataUrl;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function shareReceipt() {
+      if (lastBlob && navigator.canShare) {
+        const f = new File([lastBlob], lastFileName, { type: "image/png" });
+        if (navigator.canShare({ files: [f] })) {
+          try {
+            await navigator.share({ title: "TimberHisab Weekly Payment", files: [f] });
+            return;
+          } catch (e) {}
+        }
+      }
+      toast("Gallery / Downloads se WhatsApp par bhej dein!");
+    }
+
+    function generatePdfReport({ weekList, daysMap, dayRate, otRate, advance, savedDateObj, isLocked }) {
+      const adv = Number(advance) || 0;
+      let sumDays = 0, sumDaysPay = 0, sumOt = 0, sumOtPay = 0, grand = 0;
+
+      const rows = weekList.map(d => {
+        const entry = daysMap[dateKey(d)] || { outTime: "", inTime: "", dayType: "off", otHours: 0 };
+        const c = calcDayWithRates(entry, dayRate, otRate);
+        sumDays += c.dayUnit;
+        sumDaysPay += c.dayPay;
+        sumOt += c.otHrs;
+        sumOtPay += c.otPay;
+        grand += c.total;
+
+        const tTxt = (entry.outTime || entry.inTime)
+          ? `${fmtTime12(entry.outTime)} - ${fmtTime12(entry.inTime)} (${calcTimeDiff(entry.outTime, entry.inTime)})`
+          : "-";
+        const dTxt = entry.dayType === "full" ? `Full (₹${c.dayPay})`
+          : entry.dayType === "half" ? `Half (₹${c.dayPay})` : "Chhutti (₹0)";
+
+        return `
+          <tr>
+            <td><strong>${fmtDate(d)}</strong><br><small>${DAY_NAMES[d.getDay()]}</small></td>
+            <td>${tTxt}</td>
+            <td>${dTxt}</td>
+            <td>${c.otHrs} Hr (₹${c.otPay})</td>
+            <td><strong>₹${c.total.toLocaleString("en-IN")}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("printArea").innerHTML = `
+        <div class="p-head">
+          <h2 style="margin:0 0 4px 0;">🌲 ${state.name || "TimberHisab"}</h2>
+          <div>Hafta: <strong>${fmtDate(weekList[0])}</strong> se <strong>${fmtDate(weekList[6])}</strong></div>
+          <div style="font-size:12px; margin-top:4px;">${isLocked ? "Final Saved Date" : "Date"}: ${fmtDate(savedDateObj)} (${DAY_NAMES[savedDateObj.getDay()].split(" ")[0]})</div>
+        </div>
+        <p style="margin-bottom:8px; font-size:14px;">
+          <strong>Rates:</strong> 1 Din = ₹${dayRate} &nbsp;|&nbsp; OT (1 Ghanta) = ₹${otRate}
+        </p>
+        <table class="p-table">
+          <thead>
+            <tr>
+              <th>Date & Din</th>
+              <th>Jaane - Aane Ka Time</th>
+              <th>Din Kaam</th>
+              <th>OT (Ghante)</th>
+              <th>Total (₹)</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="p-box">
+          <div><strong>Kul Din:</strong> ${sumDays} Din (₹${sumDaysPay.toLocaleString("en-IN")})</div>
+          <div><strong>Kul OT:</strong> ${sumOt} Ghante (₹${sumOtPay.toLocaleString("en-IN")})</div>
+          <hr style="margin:8px 0;">
+          <div style="font-size:20px;"><strong>KUL WEEKLY PAYMENT: ₹${grand.toLocaleString("en-IN")}</strong></div>
+          ${adv > 0 ? `<div>Advance: ₹${adv.toLocaleString("en-IN")} &nbsp;|&nbsp; <strong>Baaki Balance: ₹${(grand - adv).toLocaleString("en-IN")}</strong></div>` : ""}
+        </div>
+      `;
+      window.print();
+    }
+
+    // Register Offline Service Worker for GitHub Pages / PWA
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    (async function init() {
+      await loadData();
+      requestPermanentStorage();
+      render();
+      setInterval(updateClock, 10000);
+    })();
+  </script>
+</body>
+</html>

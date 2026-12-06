@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#14532d"/>
+      <stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="188" height="188" rx="42" fill="url(#bgGrad)" stroke="#bbf7d0" stroke-width="3"/>
+  <circle cx="96" cy="94" r="66" fill="#ffffff" fill-opacity="0.1"/>
+  <!-- Trunk -->
+  <rect x="85" y="122" width="22" height="42" rx="4" fill="#fef3c7"/>
+  <polygon points="98,139 108,133 108,147" fill="#14532d"/>
+  <!-- Tree Tiers -->
+  <polygon points="96,72 38,130 154,130" fill="#bbf7d0"/>
+  <polygon points="96,48 48,100 144,100" fill="#dcfce7"/>
+  <polygon points="96,28 62,70 130,70" fill="#ffffff"/>
+  <!-- Gold Rupee Badge -->
+  <circle cx="144" cy="144" r="35" fill="#f59e0b" stroke="#ffffff" stroke-width="4"/>
+  <circle cx="144" cy="144" r="28" fill="#fbbf24"/>
+  <path d="M133 131 H155 M133 139 H155 M141 131 A10 10 0 0 1 141 148 H133 M138 148 L153 161"
+        fill="none" stroke="#78350f" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
